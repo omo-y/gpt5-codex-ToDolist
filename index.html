@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToDoリスト</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-color: #f4f6f8;
+      --card-color: #ffffff;
+      --primary-color: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text-color: #1f2937;
+      --muted-text: #6b7280;
+      --border-color: #e5e7eb;
+      --danger-color: #dc2626;
+      --warning-color: #d97706;
+      --radius: 12px;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1.5rem clamp(1rem, 4vw, 2rem) 2.5rem;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0.5rem 0 0;
+      color: var(--muted-text);
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background: var(--card-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(1.25rem, 3vw, 1.75rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .panel + .panel {
+      margin-top: 1.5rem;
+    }
+
+    .panel-title {
+      margin: 0 0 1rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #f9fafb;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      background: #fff;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .primary-button,
+    .ghost-button {
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 0.65rem 1.4rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .primary-button {
+      background: var(--primary-color);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+    }
+
+    .primary-button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .ghost-button {
+      background: #e0e7ff;
+      color: var(--primary-dark);
+    }
+
+    .ghost-button:hover {
+      background: #c7d2fe;
+    }
+
+    .control-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    fieldset {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.8rem 1rem 1rem;
+      margin: 0;
+      min-width: 0;
+    }
+
+    fieldset legend {
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0 0.25rem;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    .todo-list {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .todo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      transition: border-color 0.3s ease, transform 0.15s ease;
+    }
+
+    .todo-item:hover {
+      transform: translateY(-1px);
+      border-color: rgba(37, 99, 235, 0.3);
+    }
+
+    .todo-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-title {
+      margin: 0;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .todo-meta {
+      margin: 0.25rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted-text);
+    }
+
+    .todo-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .action-button {
+      border: none;
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #eef2ff;
+      color: var(--primary-dark);
+      transition: background 0.2s ease;
+    }
+
+    .action-button:hover {
+      background: #dce3ff;
+    }
+
+    .delete-button {
+      background: #fee2e2;
+      color: var(--danger-color);
+    }
+
+    .delete-button:hover {
+      background: #fecaca;
+    }
+
+    .todo-checkbox {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin-top: 0.2rem;
+      cursor: pointer;
+    }
+
+    .todo-item.completed {
+      opacity: 0.7;
+    }
+
+    .todo-item.completed .todo-title {
+      text-decoration: line-through;
+      color: var(--muted-text);
+    }
+
+    .todo-item.overdue {
+      border-color: rgba(220, 38, 38, 0.4);
+      background: rgba(254, 226, 226, 0.55);
+    }
+
+    .todo-item.due-today {
+      border-color: rgba(217, 119, 6, 0.45);
+      background: rgba(254, 243, 199, 0.6);
+    }
+
+    .empty-message {
+      margin: 1rem 0 0;
+      font-size: 0.95rem;
+      color: var(--muted-text);
+      text-align: center;
+    }
+
+    @media (min-width: 540px) {
+      .form-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+
+      .form-actions {
+        justify-content: flex-end;
+      }
+
+      .control-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 768px) {
+      .control-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>ToDoリスト</h1>
+      <p>タスクを整理して、今日の予定を把握しましょう。</p>
+    </header>
+
+    <section class="panel" aria-labelledby="formTitle">
+      <h2 class="panel-title" id="formTitle">タスクを登録</h2>
+      <form id="todoForm" novalidate>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="todoTitle">タイトル<span aria-hidden="true"> *</span></label>
+            <input id="todoTitle" name="title" type="text" placeholder="例: 企画書の作成" maxlength="120" autocomplete="off" required aria-required="true">
+          </div>
+          <div class="form-field">
+            <label for="todoDue">期限<span aria-hidden="true"> *</span></label>
+            <input id="todoDue" name="due" type="date" required aria-required="true">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary-button" id="submitBtn">追加</button>
+          <button type="button" class="ghost-button" id="cancelEdit" hidden>編集をキャンセル</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="listTitle">
+      <h2 class="panel-title" id="listTitle">タスク一覧</h2>
+      <div class="control-grid" role="group" aria-label="検索とソート設定">
+        <div class="form-field">
+          <label for="todoSearch">検索</label>
+          <input id="todoSearch" type="text" placeholder="キーワードで検索" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="sortOrder">期限ソート</label>
+          <select id="sortOrder" aria-label="期限の並び順">
+            <option value="asc">期限が近い順</option>
+            <option value="desc">期限が遠い順</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>表示フィルタ</legend>
+          <div class="filter-group">
+            <label class="filter-option">
+              <input type="radio" name="filter" value="all" checked>
+              <span>すべて</span>
+            </label>
+            <label class="filter-option">
+              <input type="radio" name="filter" value="active">
+              <span>未完</span>
+            </label>
+            <label class="filter-option">
+              <input type="radio" name="filter" value="completed">
+              <span>完了</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+      <ul class="todo-list" id="todoList" aria-live="polite" aria-label="タスク一覧"></ul>
+      <p class="empty-message" id="emptyMessage" role="status" aria-live="polite" hidden>タスクはまだありません。最初のタスクを追加しましょう。</p>
+    </section>
+  </main>
+
+  <script type="module">
+    const STORAGE_KEY = "todoapp:v1";
+
+    const state = {
+      todos: [],
+      filter: "all",
+      sortOrder: "asc",
+      search: "",
+      editingId: null
+    };
+
+    const elements = {
+      form: document.getElementById("todoForm"),
+      titleInput: document.getElementById("todoTitle"),
+      dateInput: document.getElementById("todoDue"),
+      submitBtn: document.getElementById("submitBtn"),
+      cancelEditBtn: document.getElementById("cancelEdit"),
+      formTitle: document.getElementById("formTitle"),
+      searchInput: document.getElementById("todoSearch"),
+      sortSelect: document.getElementById("sortOrder"),
+      filterRadios: Array.from(document.querySelectorAll('input[name="filter"]')),
+      list: document.getElementById("todoList"),
+      emptyMessage: document.getElementById("emptyMessage")
+    };
+
+    init();
+
+    function init() {
+      state.todos = loadTodos();
+      render();
+      bindEvents();
+    }
+
+    function bindEvents() {
+      elements.form.addEventListener("submit", handleSubmit);
+      elements.cancelEditBtn.addEventListener("click", cancelEditing);
+      elements.searchInput.addEventListener("input", handleSearch);
+      elements.sortSelect.addEventListener("change", handleSortChange);
+      elements.filterRadios.forEach(radio => {
+        radio.addEventListener("change", handleFilterChange);
+      });
+      elements.list.addEventListener("change", handleListChange);
+      elements.list.addEventListener("click", handleListClick);
+    }
+
+    function handleSubmit(event) {
+      event.preventDefault();
+      const title = elements.titleInput.value.trim();
+      const dueDate = elements.dateInput.value;
+
+      if (!title) {
+        elements.titleInput.focus();
+        elements.titleInput.reportValidity();
+        return;
+      }
+
+      if (!isValidDateString(dueDate)) {
+        elements.dateInput.focus();
+        elements.dateInput.reportValidity();
+        return;
+      }
+
+      if (state.editingId) {
+        updateTodo(state.editingId, title, dueDate);
+      } else {
+        addTodo(title, dueDate);
+      }
+
+      saveTodos();
+      render();
+      resetForm();
+    }
+
+    function handleSearch(event) {
+      state.search = event.target.value.toLowerCase();
+      render();
+    }
+
+    function handleSortChange(event) {
+      state.sortOrder = event.target.value;
+      render();
+    }
+
+    function handleFilterChange(event) {
+      if (event.target.checked) {
+        state.filter = event.target.value;
+        render();
+      }
+    }
+
+    function handleListChange(event) {
+      if (event.target.matches(".todo-checkbox")) {
+        const id = event.target.closest(".todo-item")?.dataset.id;
+        if (!id) return;
+        toggleCompletion(id, event.target.checked);
+        saveTodos();
+        render();
+      }
+    }
+
+    function handleListClick(event) {
+      const actionButton = event.target.closest("[data-action]");
+      if (!actionButton) return;
+      const id = actionButton.closest(".todo-item")?.dataset.id;
+      if (!id) return;
+
+      const action = actionButton.dataset.action;
+      if (action === "edit") {
+        startEditing(id);
+      } else if (action === "delete") {
+        deleteTodo(id);
+        saveTodos();
+        render();
+        if (state.editingId === id) {
+          resetForm();
+        }
+      }
+    }
+
+    function addTodo(title, dueDate) {
+      const newTodo = {
+        id: generateId(),
+        title,
+        dueDate,
+        completed: false
+      };
+      state.todos.push(newTodo);
+    }
+
+    function updateTodo(id, title, dueDate) {
+      const index = state.todos.findIndex(todo => todo.id === id);
+      if (index === -1) return;
+      state.todos[index] = {
+        ...state.todos[index],
+        title,
+        dueDate
+      };
+    }
+
+    function deleteTodo(id) {
+      state.todos = state.todos.filter(todo => todo.id !== id);
+    }
+
+    function toggleCompletion(id, completed) {
+      const todo = state.todos.find(item => item.id === id);
+      if (!todo) return;
+      todo.completed = completed;
+    }
+
+    function startEditing(id) {
+      const todo = state.todos.find(item => item.id === id);
+      if (!todo) return;
+      state.editingId = id;
+      elements.titleInput.value = todo.title;
+      elements.dateInput.value = todo.dueDate;
+      elements.submitBtn.textContent = "更新";
+      elements.cancelEditBtn.hidden = false;
+      elements.formTitle.textContent = "タスクを編集";
+      elements.titleInput.focus();
+    }
+
+    function cancelEditing() {
+      resetForm();
+    }
+
+    function resetForm() {
+      state.editingId = null;
+      elements.form.reset();
+      elements.submitBtn.textContent = "追加";
+      elements.cancelEditBtn.hidden = true;
+      elements.formTitle.textContent = "タスクを登録";
+    }
+
+    function render() {
+      const todos = getVisibleTodos();
+      elements.list.innerHTML = "";
+
+      if (todos.length === 0) {
+        elements.emptyMessage.hidden = false;
+        return;
+      }
+
+      elements.emptyMessage.hidden = true;
+      const fragment = document.createDocumentFragment();
+
+      todos.forEach(todo => {
+        const item = document.createElement("li");
+        item.className = composeItemClass(todo);
+        item.dataset.id = todo.id;
+
+        const main = document.createElement("div");
+        main.className = "todo-main";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "todo-checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.setAttribute("aria-label", `${todo.title} の完了状態を切り替える`);
+
+        const content = document.createElement("div");
+        const title = document.createElement("p");
+        title.className = "todo-title";
+        title.textContent = todo.title;
+
+        const meta = document.createElement("p");
+        meta.className = "todo-meta";
+        const time = document.createElement("time");
+        time.dateTime = todo.dueDate;
+        time.textContent = formatDate(todo.dueDate);
+        meta.textContent = "期限: ";
+        meta.appendChild(time);
+
+        content.appendChild(title);
+        content.appendChild(meta);
+
+        main.appendChild(checkbox);
+        main.appendChild(content);
+
+        const actions = document.createElement("div");
+        actions.className = "todo-actions";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "action-button";
+        editButton.dataset.action = "edit";
+        editButton.textContent = "編集";
+        editButton.setAttribute("aria-label", `${todo.title} を編集`);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "action-button delete-button";
+        deleteButton.dataset.action = "delete";
+        deleteButton.textContent = "削除";
+        deleteButton.setAttribute("aria-label", `${todo.title} を削除`);
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        item.appendChild(main);
+        item.appendChild(actions);
+        fragment.appendChild(item);
+      });
+
+      elements.list.appendChild(fragment);
+    }
+
+    function composeItemClass(todo) {
+      const classes = ["todo-item"];
+      if (todo.completed) {
+        classes.push("completed");
+      } else {
+        const status = getDueStatus(todo.dueDate);
+        if (status) {
+          classes.push(status);
+        }
+      }
+      return classes.join(" ");
+    }
+
+    function getVisibleTodos() {
+      const normalizedSearch = state.search.trim();
+      return state.todos
+        .filter(todo => {
+          if (!normalizedSearch) return true;
+          return todo.title.toLowerCase().includes(normalizedSearch);
+        })
+        .filter(todo => {
+          if (state.filter === "active") return !todo.completed;
+          if (state.filter === "completed") return todo.completed;
+          return true;
+        })
+        .slice()
+        .sort((a, b) => compareDate(a.dueDate, b.dueDate, state.sortOrder));
+    }
+
+    function compareDate(a, b, order) {
+      const timeA = parseDate(a).getTime();
+      const timeB = parseDate(b).getTime();
+      return order === "asc" ? timeA - timeB : timeB - timeA;
+    }
+
+    function getDueStatus(dueDate) {
+      const today = new Date();
+      const todayKey = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+      const dueKey = parseDate(dueDate).getTime();
+      if (dueKey < todayKey) return "overdue";
+      if (dueKey === todayKey) return "due-today";
+      return "";
+    }
+
+    function generateId() {
+      return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function parseDate(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function formatDate(value) {
+      const date = parseDate(value);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}年${month}月${day}日`;
+    }
+
+    function isValidDateString(value) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(value);
+    }
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter(item => item && typeof item === "object")
+          .map(item => ({
+            id: typeof item.id === "string" ? item.id : generateId(),
+            title: typeof item.title === "string" ? item.title.trim() : "",
+            dueDate: typeof item.dueDate === "string" && isValidDateString(item.dueDate) ? item.dueDate : currentDateString(),
+            completed: Boolean(item.completed)
+          }))
+          .filter(item => item.title);
+      } catch (error) {
+        console.error("タスクの読み込みに失敗しました", error);
+        return [];
+      }
+    }
+
+    function saveTodos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.todos));
+    }
+
+    function currentDateString() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+  </script>
+</body>
+</html>
